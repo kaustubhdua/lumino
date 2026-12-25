@@ -6,7 +6,10 @@ const mocha = require('eslint-plugin-mocha');
 
 const linter = new Linter();
 linter.defineRule('mocha/no-skipped-tests', mocha.rules['no-skipped-tests']);
-linter.defineRule('mocha/no-exclusive-tests', mocha.rules['no-exclusive-tests']);
+linter.defineRule(
+  'mocha/no-exclusive-tests',
+  mocha.rules['no-exclusive-tests']
+);
 
 const config = {
   parserOptions: { ecmaVersion: 2018 },
