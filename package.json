@@ -25,7 +25,7 @@
     "eslint:check": "eslint --ext .js,.jsx,.ts,.tsx --cache .",
     "get:dependency": "get-dependency",
     "lint": "yarn && yarn run prettier && yarn run eslint",
-    "lint:check": "yarn run prettier:check && yarn run eslint:check",
+    "lint:check": "yarn run prettier:check && yarn run eslint:check && yarn run test:lint-rules",
     "minimize": "lerna run minimize",
     "prettier": "prettier --write \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
     "prettier:check": "prettier --check \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
@@ -38,7 +38,8 @@
     "test:webkit": "lerna run test:webkit --no-bail --concurrency 1",
     "update:dependency": "update-dependency --lerna",
     "update:versions": "lerna version --no-push --no-git-tag-version",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "test:lint-rules": "node scripts/test-mocha-lint-rules.js"
   },
   "devDependencies": {
     "@jupyterlab/buildutils": "^4.0.0",
