@@ -21,19 +21,31 @@ function verify(source) {
   return linter.verify(source, config, 'sample.spec.js');
 }
 
-const skipped = verify(
-  'describe("suite", () => { it.skip("pending test", () => {}); });'
-);
-assert(
-  skipped.some(message => message.ruleId === 'mocha/no-skipped-tests'),
+function assertRule(source, ruleId, message) {
+  assert(
+    verify(source).some(result => result.ruleId === ruleId),
+    message
+  );
+}
+
+assertRule(
+  'describe("suite", () => { it.skip("pending test", () => {}); });',
+  'mocha/no-skipped-tests',
   'it.skip should be rejected'
 );
-
-const exclusive = verify(
-  'describe("suite", () => { it.only("focused test", () => {}); });'
+assertRule(
+  'describe("suite", () => { xit("pending test", () => {}); });',
+  'mocha/no-skipped-tests',
+  'xit should be rejected'
 );
-assert(
-  exclusive.some(message => message.ruleId === 'mocha/no-exclusive-tests'),
+assertRule(
+  'describe.skip("suite", () => { it("pending test", () => {}); });',
+  'mocha/no-skipped-tests',
+  'describe.skip should be rejected'
+);
+assertRule(
+  'describe("suite", () => { it.only("focused test", () => {}); });',
+  'mocha/no-exclusive-tests',
   'it.only should be rejected'
 );
 
