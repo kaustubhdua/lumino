@@ -27,7 +27,20 @@ module.exports = {
     ecmaVersion: 'ES2018',
     project: ['./tsconfigbase.json']
   },
-  plugins: ['@typescript-eslint'],
+  plugins: ['@typescript-eslint', 'mocha'],
+  overrides: [
+    {
+      files: [
+        '**/tests/**/*.{js,jsx,ts,tsx}',
+        '**/*.spec.{js,jsx,ts,tsx}',
+        '**/*.test.{js,jsx,ts,tsx}'
+      ],
+      rules: {
+        'mocha/no-exclusive-tests': 'error',
+        'mocha/no-skipped-tests': 'error'
+      }
+    }
+  ],
   rules: {
     '@typescript-eslint/no-unused-vars': ['warn', { args: 'none' }],
     '@typescript-eslint/no-use-before-define': 'off',
