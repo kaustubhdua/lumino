@@ -176,3 +176,38 @@ describe('@lumino/datagrid', () => {
     });
   });
 });
+
+class BlitCountingGrid extends DataGrid {
+  repaintAll(): void {
+    this.repaintContent();
+    MessageLoop.flush();
+  }
+}
+
+describe('DataGrid paint batching', () => {
+  it('should blit a paint region instead of blitting every cell', () => {
+    const grid = new BlitCountingGrid();
+    grid.dataModel = new LargeDataModel();
+    grid.node.style.width = '500px';
+    grid.node.style.height = '300px';
+    Widget.attach(grid, document.body);
+    MessageLoop.flush();
+
+    const prototype = CanvasRenderingContext2D.prototype;
+    const originalDrawImage = prototype.drawImage;
+    let drawImageCalls = 0;
+    prototype.drawImage = function (...args: any[]): void {
+      drawImageCalls++;
+      originalDrawImage.apply(this, args as any);
+    } as typeof prototype.drawImage;
+
+    try {
+      grid.repaintAll();
+    } finally {
+      prototype.drawImage = originalDrawImage;
+      grid.dispose();
+    }
+
+    expect(drawImageCalls).to.be.lessThan(10);
+  });
+});

@@ -5044,6 +5044,7 @@ export class DataGrid extends Widget {
     let gc = new GraphicsContext(this._bufferGC);
 
     let height = 0;
+    let hasCells = false;
 
     // Loop over the columns in the region.
     for (let x = rgn.x, i = 0, n = rgn.columnSizes.length; i < n; ++i) {
@@ -5088,6 +5089,8 @@ export class DataGrid extends Widget {
           y += height;
           continue;
         }
+
+        hasCells = true;
 
         // Clear the buffer rect for the cell.
         gc.clearRect(x, y, width, height);
@@ -5146,24 +5149,6 @@ export class DataGrid extends Widget {
         // Restore the GC state.
         gc.restore();
 
-        // Compute the actual X bounds for the cell.
-        let x1 = Math.max(rgn.xMin, config.x);
-        let x2 = Math.min(config.x + config.width - 1, rgn.xMax);
-
-        // Compute the actual Y bounds for the cell.
-        let y1 = Math.max(rgn.yMin, config.y);
-        let y2 = Math.min(config.y + config.height - 1, rgn.yMax);
-
-        this._blitContent(
-          this._buffer,
-          x1,
-          y1,
-          x2 - x1 + 1,
-          y2 - y1 + 1,
-          x1,
-          y1
-        );
-
         // Increment the running Y coordinate.
         y += height;
       }
@@ -5180,6 +5165,20 @@ export class DataGrid extends Widget {
 
     // Restore the final buffer gc state.
     this._bufferGC.restore();
+
+    // Blit all painted cells in one operation instead of copying each cell
+    // individually from the off-screen buffer to the visible canvas.
+    if (hasCells && rgn.xMin <= rgn.xMax && rgn.yMin <= rgn.yMax) {
+      this._blitContent(
+        this._buffer,
+        rgn.xMin,
+        rgn.yMin,
+        rgn.xMax - rgn.xMin + 1,
+        rgn.yMax - rgn.yMin + 1,
+        rgn.xMin,
+        rgn.yMin
+      );
+    }
   }
 
   // TODO Move this in the utils file (but we need the PaintRegion typing)
