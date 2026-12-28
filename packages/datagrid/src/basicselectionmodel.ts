@@ -139,7 +139,7 @@ export class BasicSelectionModel extends SelectionModel {
    * This is the selection which holds the cursor.
    */
   currentSelection(): SelectionModel.Selection | null {
-    return this._selections[this._selections.length - 1] || null;
+    return this._selections[this._currentIndex] || null;
   }
 
   /**
@@ -176,7 +176,7 @@ export class BasicSelectionModel extends SelectionModel {
     if (clear === 'all') {
       this._selections.length = 0;
     } else if (clear === 'current') {
-      this._selections.pop();
+      this._selections.splice(this._currentIndex, 1);
     }
 
     // Clamp to the data model bounds.
@@ -332,6 +332,13 @@ export class BasicSelectionModel extends SelectionModel {
 
     // Emit the changed signal.
     this.emitChanged();
+  }
+
+  // Fall back to the last range if the cursor rectangle was removed.
+  private get _currentIndex(): number {
+    return this._selections[this._cursorRectIndex]
+      ? this._cursorRectIndex
+      : this._selections.length - 1;
   }
 
   private _cursorRow = -1;

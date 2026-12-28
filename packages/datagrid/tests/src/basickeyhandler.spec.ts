@@ -212,6 +212,34 @@ describe('@lumino/datagrid', () => {
         expect(model.isCellSelected(1, 2)).to.equal(true);
       });
 
+      it('should extend the range the cursor moved into', () => {
+        const model = grid.selectionModel!;
+        selectCell(0, 0);
+        model.select({
+          r1: 4,
+          c1: 0,
+          r2: 4,
+          c2: 1,
+          cursorRow: 4,
+          cursorColumn: 1,
+          clear: 'none'
+        });
+
+        press('Tab', false);
+        expect(model.cursorRow).to.equal(0);
+        expect(model.currentSelection()!.r1).to.equal(0);
+
+        press('ArrowRight');
+        expect(model.currentSelection()).to.deep.equal({
+          r1: 0,
+          c1: 0,
+          r2: 0,
+          c2: 1
+        });
+        expect(model.isCellSelected(4, 1)).to.equal(true);
+        expect(model.isCellSelected(4, 2)).to.equal(false);
+      });
+
       it('should join a range extended into a merged cell', () => {
         selectCell(2, 3);
         press('ArrowDown');
