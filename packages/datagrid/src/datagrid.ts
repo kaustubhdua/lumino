@@ -936,7 +936,7 @@ export class DataGrid extends Widget {
     }
 
     const iter = this._selectionModel.selections();
-    const onlyOne = iter.next() && !iter.next();
+    const onlyOne = !iter.next().done && iter.next().done;
 
     // if there is a single selection that is a single cell selection
     // then move the selection and cursor within grid bounds
@@ -951,23 +951,16 @@ export class DataGrid extends Widget {
         const columnCount = this.dataModel.columnCount('body');
         if (newRow >= rowCount) {
           newRow = 0;
-          newColumn += 1;
+          newColumn = (newColumn + 1) % columnCount;
         } else if (newRow === -1) {
           newRow = rowCount - 1;
-          newColumn -= 1;
-        }
-        if (newColumn >= columnCount) {
+          newColumn = newColumn === 0 ? columnCount - 1 : newColumn - 1;
+        } else if (newColumn >= columnCount) {
           newColumn = 0;
-          newRow += 1;
-          if (newRow >= rowCount) {
-            newRow = 0;
-          }
+          newRow = (newRow + 1) % rowCount;
         } else if (newColumn === -1) {
           newColumn = columnCount - 1;
-          newRow -= 1;
-          if (newRow === -1) {
-            newRow = rowCount - 1;
-          }
+          newRow = newRow === 0 ? rowCount - 1 : newRow - 1;
         }
 
         this._selectionModel.select({

@@ -79,6 +79,8 @@ class OneRowModel extends DataModel {
 }
 
 const keyCodes = {
+  Tab: 9,
+  Enter: 13,
   PageDown: 34,
   ArrowLeft: 37,
   ArrowUp: 38,
@@ -176,6 +178,40 @@ describe('@lumino/datagrid', () => {
     });
 
     describe('#onKeyDown()', () => {
+      it('should move a single selected cell with Tab and Enter', () => {
+        const model = grid.selectionModel!;
+        selectCell(0, 0);
+        press('Tab', false);
+        expect(model.cursorColumn).to.equal(1);
+        press('Enter', false);
+        expect(model.cursorRow).to.equal(1);
+        expect(Array.from(model.selections())).to.deep.equal([
+          { r1: 1, c1: 1, r2: 1, c2: 1 }
+        ]);
+      });
+
+      it('should wrap between the first and last cell in either direction', () => {
+        const model = grid.selectionModel!;
+        for (const key of ['Tab', 'Enter'] as const) {
+          selectCell(5, 3);
+          press(key, false);
+          expect([model.cursorRow, model.cursorColumn]).to.deep.equal([0, 0]);
+          press(key, true);
+          expect([model.cursorRow, model.cursorColumn]).to.deep.equal([5, 3]);
+        }
+      });
+
+      it('should keep Tab within a selected range', () => {
+        const model = grid.selectionModel!;
+        selectCell(1, 1);
+        press('ArrowRight');
+        press('Tab', false);
+        expect(model.cursorColumn).to.equal(2);
+        press('Tab', false);
+        expect(model.cursorColumn).to.equal(1);
+        expect(model.isCellSelected(1, 2)).to.equal(true);
+      });
+
       it('should join a range extended into a merged cell', () => {
         selectCell(2, 3);
         press('ArrowDown');
