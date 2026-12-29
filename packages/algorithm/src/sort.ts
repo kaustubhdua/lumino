@@ -64,18 +64,26 @@ export function topologicSort<T>(edges: Iterable<[T, T]>): T[] {
     }
   }
 
-  // Recursively visit the node.
+  // Visit dependencies before their dependents without growing the call stack.
   function visit(node: T): void {
     if (visited.has(node)) {
       return;
     }
     visited.add(node);
-    let children = graph.get(node);
-    if (children) {
-      for (const child of children) {
-        visit(child);
+    const stack = [{ node, children: graph.get(node)?.values() }];
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1];
+      const next = frame.children?.next();
+      if (!next || next.done) {
+        sorted.push(frame.node);
+        stack.pop();
+      } else if (!visited.has(next.value)) {
+        visited.add(next.value);
+        stack.push({
+          node: next.value,
+          children: graph.get(next.value)?.values()
+        });
       }
     }
-    sorted.push(node);
   }
 }

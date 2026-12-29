@@ -35,6 +35,16 @@ describe('@lumino/algorithm', () => {
       expect(result).to.deep.equal(['a', 'b', 'c', 'd', 'e']);
     });
 
+    it('should sort a chain deeper than the call stack', () => {
+      const length = 20000;
+      const edges = Array.from({ length }, (_, i): [number, number] => [
+        length - i - 1,
+        length - i
+      ]);
+      const expected = Array.from({ length: length + 1 }, (_, i) => i);
+      expect(topologicSort(edges)).to.deep.equal(expected);
+    });
+
     it('should return an approximate order when a cycle is present', () => {
       let data: Array<[string, string]> = [
         ['a', 'b'],
