@@ -129,16 +129,26 @@ export class DisposableSet implements IDisposable {
    *
    * #### Notes
    * Items are disposed in the order they are added to the set.
+   * If an item throws, the set finishes disposing the remaining items
+   * before rethrowing the first error.
    */
   dispose(): void {
     if (this._isDisposed) {
       return;
     }
     this._isDisposed = true;
-    this._items.forEach(item => {
-      item.dispose();
-    });
+    const errors: unknown[] = [];
+    for (const item of this._items) {
+      try {
+        item.dispose();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
     this._items.clear();
+    if (errors.length > 0) {
+      throw errors[0];
+    }
   }
 
   /**
@@ -226,14 +236,19 @@ export class ObservableDisposableSet
    *
    * #### Notes
    * Items are disposed in the order they are added to the set.
+   * If an item throws, the set finishes disposing the remaining items
+   * before rethrowing the first error.
    */
   dispose(): void {
     if (this.isDisposed) {
       return;
     }
-    super.dispose();
-    this._disposed.emit(undefined);
-    Signal.clearData(this);
+    try {
+      super.dispose();
+    } finally {
+      this._disposed.emit(undefined);
+      Signal.clearData(this);
+    }
   }
 
   private _disposed = new Signal<this, void>(this);

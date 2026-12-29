@@ -123,6 +123,26 @@ describe('@lumino/disposable', () => {
         expect(item3.count).to.equal(1);
       });
 
+      it('should finish disposing the set before rethrowing the first error', () => {
+        const firstError = new Error('first failure');
+        const failing = new DisposableDelegate(() => {
+          throw firstError;
+        });
+        const item = new TestDisposable();
+        const alsoFailing = new DisposableDelegate(() => {
+          throw new Error('second failure');
+        });
+        const set = DisposableSet.from([failing, alsoFailing, item]);
+
+        expect(() => set.dispose()).to.throw(firstError);
+        expect(set.isDisposed).to.equal(true);
+        expect(item.count).to.equal(1);
+        expect(set.contains(failing)).to.equal(false);
+        expect(set.contains(item)).to.equal(false);
+        set.dispose();
+        expect(item.count).to.equal(1);
+      });
+
       it('should dipose items in the order they were added', () => {
         let values: number[] = [];
         let item1 = new DisposableDelegate(() => values.push(0));
@@ -270,6 +290,24 @@ describe('@lumino/disposable', () => {
 
   describe('ObservableDisposableSet', () => {
     describe('#disposed', () => {
+      it('should emit once when a child throws during disposal', () => {
+        const item = new TestDisposable();
+        const set = ObservableDisposableSet.from([
+          new DisposableDelegate(() => {
+            throw new Error('dispose failed');
+          }),
+          item
+        ]);
+        let notifications = 0;
+        set.disposed.connect(() => {
+          notifications++;
+        });
+        expect(() => set.dispose()).to.throw('dispose failed');
+        set.dispose();
+        expect(item.isDisposed).to.equal(true);
+        expect(notifications).to.equal(1);
+      });
+
       it('should be emitted when the set is disposed', () => {
         let called = false;
         let set = new ObservableDisposableSet();
