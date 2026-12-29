@@ -7,11 +7,25 @@
 |
 | The full license is in the file LICENSE, distributed with this software.
 |----------------------------------------------------------------------------*/
+import { expect } from 'chai';
+
 import { zip } from '@lumino/algorithm';
 
 import { testIterator } from './iter.spec';
 
 describe('@lumino/algorithm', () => {
+  describe('zip() termination', () => {
+    it('should finish immediately without iterables', () => {
+      expect(zip().next().done).to.equal(true);
+    });
+
+    it('should leave later iterators untouched after an input ends', () => {
+      const values = [2, 3].values();
+      expect(Array.from(zip([1], values))).to.deep.equal([[1, 2]]);
+      expect(values.next().value).to.equal(3);
+    });
+  });
+
   describe('zip() with same-length iterables', () => {
     testIterator(() => {
       return [

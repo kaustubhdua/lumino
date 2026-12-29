@@ -7,7 +7,6 @@
 |
 | The full license is in the file LICENSE, distributed with this software.
 |----------------------------------------------------------------------------*/
-import { every } from './iter';
 
 /**
  * Iterate several iterables in lockstep.
@@ -16,7 +15,8 @@ import { every } from './iter';
  *
  * @returns An iterator which yields successive tuples of values where
  *   each value is taken in turn from the provided iterables. It will
- *   be as long as the shortest provided iterable.
+ *   be as long as the shortest provided iterable. With no iterables,
+ *   the iterator is empty.
  *
  * #### Example
  * ```typescript
@@ -32,8 +32,15 @@ import { every } from './iter';
  */
 export function* zip<T>(...objects: Iterable<T>[]): IterableIterator<T[]> {
   const iters = objects.map(obj => obj[Symbol.iterator]());
-  let tuple = iters.map(it => it.next());
-  for (; every(tuple, item => !item.done); tuple = iters.map(it => it.next())) {
-    yield tuple.map(item => item.value);
+  while (iters.length > 0) {
+    const tuple: T[] = [];
+    for (const it of iters) {
+      const item = it.next();
+      if (item.done) {
+        return;
+      }
+      tuple.push(item.value);
+    }
+    yield tuple;
   }
 }
