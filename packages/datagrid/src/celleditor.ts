@@ -540,14 +540,12 @@ export abstract class CellEditor implements ICellEditor, IDisposable {
             const format = metadata!.format;
             switch (format) {
               case 'email':
-                validator.pattern = new RegExp(
-                  '^([a-z0-9_.-]+)@([da-z.-]+).([a-z.]{2,6})$'
-                );
+                validator.pattern =
+                  /^([a-z0-9_.-]+)@([\da-z.-]+)\.([a-z.]{2,6})$/;
                 break;
               case 'uuid':
-                validator.pattern = new RegExp(
-                  '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
-                );
+                validator.pattern =
+                  /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
                 break;
               case 'uri':
                 // TODO

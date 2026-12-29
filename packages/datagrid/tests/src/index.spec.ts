@@ -5,5 +5,6 @@ import './textrenderer.spec';
 import './imagerenderer.spec';
 import './datagrid.spec';
 import './basicmousehandler.spec';
+import './celleditor.spec';
 import './basickeyhandler.spec';
 import './cellgroup.spec';
