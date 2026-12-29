@@ -5044,7 +5044,6 @@ export class DataGrid extends Widget {
     let gc = new GraphicsContext(this._bufferGC);
 
     let height = 0;
-    let hasCells = false;
 
     // Loop over the columns in the region.
     for (let x = rgn.x, i = 0, n = rgn.columnSizes.length; i < n; ++i) {
@@ -5084,13 +5083,13 @@ export class DataGrid extends Widget {
           column
         );
 
-        // For merged cell regions, don't do anything, we draw merged regions later.
+        // For merged cell regions, only clear the stale content of the buffer.
+        // We draw merged regions later.
         if (groupIndex !== -1) {
+          gc.clearRect(x, y, width, height);
           y += height;
           continue;
         }
-
-        hasCells = true;
 
         // Clear the buffer rect for the cell.
         gc.clearRect(x, y, width, height);
@@ -5156,6 +5155,24 @@ export class DataGrid extends Widget {
       // Restore the GC state.
       gc.restore();
 
+      // Compute the actual X bounds for the column.
+      let x1 = Math.max(rgn.xMin, x);
+      let x2 = Math.min(x + width - 1, rgn.xMax);
+
+      // Blit the column into the on-screen canvas in one operation. This
+      // clips the cell content to the width of the column.
+      if (x1 <= x2 && rgn.yMin <= rgn.yMax) {
+        this._blitContent(
+          this._buffer,
+          x1,
+          rgn.yMin,
+          x2 - x1 + 1,
+          rgn.yMax - rgn.yMin + 1,
+          x1,
+          rgn.yMin
+        );
+      }
+
       // Increment the running X coordinate.
       x += width;
     }
@@ -5165,20 +5182,6 @@ export class DataGrid extends Widget {
 
     // Restore the final buffer gc state.
     this._bufferGC.restore();
-
-    // Blit all painted cells in one operation instead of copying each cell
-    // individually from the off-screen buffer to the visible canvas.
-    if (hasCells && rgn.xMin <= rgn.xMax && rgn.yMin <= rgn.yMax) {
-      this._blitContent(
-        this._buffer,
-        rgn.xMin,
-        rgn.yMin,
-        rgn.xMax - rgn.xMin + 1,
-        rgn.yMax - rgn.yMin + 1,
-        rgn.xMin,
-        rgn.yMin
-      );
-    }
   }
 
   // TODO Move this in the utils file (but we need the PaintRegion typing)
