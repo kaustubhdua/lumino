@@ -5288,7 +5288,7 @@ export class DataGrid extends Widget {
         this.dataModel as DataModel,
         rgn.region,
         group.r1,
-        group.c2
+        group.c1
       );
 
       let x = 0;
