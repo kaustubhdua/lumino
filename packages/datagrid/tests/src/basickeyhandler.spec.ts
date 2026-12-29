@@ -212,6 +212,68 @@ describe('@lumino/datagrid', () => {
         expect(model.isCellSelected(1, 2)).to.equal(true);
       });
 
+      it('should select a whole merged cell and leave it with Enter', () => {
+        const model = grid.selectionModel!;
+        selectCell(2, 1);
+        press('Enter', false);
+        expect(model.currentSelection()).to.deep.equal({
+          r1: 3,
+          c1: 0,
+          r2: 3,
+          c2: 3
+        });
+        press('Enter', false);
+        expect(model.currentSelection()).to.deep.equal({
+          r1: 4,
+          c1: 1,
+          r2: 4,
+          c2: 1
+        });
+        press('Enter');
+        press('Enter');
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([2, 1]);
+      });
+
+      it('should move past a merged cell with Tab', () => {
+        useModel(new OneRowModel());
+        const model = grid.selectionModel!;
+        selectCell(0, 0);
+        press('Tab', false);
+        expect(model.currentSelection()).to.deep.equal({
+          r1: 0,
+          c1: 1,
+          r2: 0,
+          c2: 2
+        });
+        press('Tab', false);
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([0, 3]);
+
+        // Only a part of the merged cell is selected.
+        selectCell(0, 1);
+        press('Tab', false);
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([0, 3]);
+        press('Tab');
+        press('Tab');
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([0, 0]);
+      });
+
+      it('should wrap out of a merged cell that spans every column', () => {
+        const model = grid.selectionModel!;
+        selectCell(2, 3);
+        press('Tab', false);
+        expect(model.currentSelection()).to.deep.equal({
+          r1: 3,
+          c1: 0,
+          r2: 3,
+          c2: 3
+        });
+        press('Tab', false);
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([4, 0]);
+        press('Tab');
+        press('Tab');
+        expect([model.cursorRow, model.cursorColumn]).to.deep.equal([2, 3]);
+      });
+
       it('should extend the range the cursor moved into', () => {
         const model = grid.selectionModel!;
         selectCell(0, 0);

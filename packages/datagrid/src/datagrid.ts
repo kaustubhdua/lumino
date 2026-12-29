@@ -30,6 +30,8 @@ import { CellGroup } from './cellgroup';
 
 import { GraphicsContext } from './graphicscontext';
 
+import { HandlerSelection } from './handlerselection';
+
 import { RendererMap } from './renderermap';
 
 import { SectionList } from './sectionlist';
@@ -938,38 +940,61 @@ export class DataGrid extends Widget {
     const iter = this._selectionModel.selections();
     const onlyOne = !iter.next().done && iter.next().done;
 
-    // if there is a single selection that is a single cell selection
+    // if there is a single selection that is a single cell or a merged cell
     // then move the selection and cursor within grid bounds
     if (onlyOne) {
       const currentSel = this._selectionModel.currentSelection()!;
-      if (currentSel.r1 === currentSel.r2 && currentSel.c1 === currentSel.c2) {
-        const dr = direction === 'down' ? 1 : direction === 'up' ? -1 : 0;
-        const dc = direction === 'right' ? 1 : direction === 'left' ? -1 : 0;
-        let newRow = currentSel.r1 + dr;
-        let newColumn = currentSel.c1 + dc;
+      const { r1, c1, r2, c2 } = HandlerSelection.joinMergedCells(
+        this.dataModel,
+        'body',
+        {
+          r1: Math.min(currentSel.r1, currentSel.r2),
+          c1: Math.min(currentSel.c1, currentSel.c2),
+          r2: Math.min(currentSel.r1, currentSel.r2),
+          c2: Math.min(currentSel.c1, currentSel.c2)
+        }
+      );
+      if (
+        r2 >= Math.max(currentSel.r1, currentSel.r2) &&
+        c2 >= Math.max(currentSel.c1, currentSel.c2)
+      ) {
         const rowCount = this.dataModel.rowCount('body');
         const columnCount = this.dataModel.columnCount('body');
-        if (newRow >= rowCount) {
-          newRow = 0;
-          newColumn = (newColumn + 1) % columnCount;
-        } else if (newRow === -1) {
-          newRow = rowCount - 1;
-          newColumn = newColumn === 0 ? columnCount - 1 : newColumn - 1;
-        } else if (newColumn >= columnCount) {
-          newColumn = 0;
-          newRow = (newRow + 1) % rowCount;
-        } else if (newColumn === -1) {
-          newColumn = columnCount - 1;
-          newRow = newRow === 0 ? rowCount - 1 : newRow - 1;
+        const step = direction === 'down' || direction === 'right' ? 1 : -1;
+        const vertical = direction === 'down' || direction === 'up';
+        let row = this._selectionModel.cursorRow;
+        let column = this._selectionModel.cursorColumn;
+
+        // There is no other cell to move to.
+        if (r2 - r1 + 1 >= rowCount && c2 - c1 + 1 >= columnCount) {
+          return;
         }
 
-        this._selectionModel.select({
-          r1: newRow,
-          c1: newColumn,
-          r2: newRow,
-          c2: newColumn,
-          cursorRow: newRow,
-          cursorColumn: newColumn,
+        // Step off the edge of the cell and wrap at the edge of the grid.
+        // Repeat if that leads back into a merged cell which spans the grid.
+        do {
+          if (vertical) {
+            row = step > 0 ? r2 + 1 : r1 - 1;
+            if (row < 0 || row >= rowCount) {
+              row = step > 0 ? 0 : rowCount - 1;
+              column = (column + step + columnCount) % columnCount;
+            }
+          } else {
+            column = step > 0 ? c2 + 1 : c1 - 1;
+            if (column < 0 || column >= columnCount) {
+              column = step > 0 ? 0 : columnCount - 1;
+              row = (row + step + rowCount) % rowCount;
+            }
+          }
+        } while (row >= r1 && row <= r2 && column >= c1 && column <= c2);
+
+        HandlerSelection.selectRange(this, {
+          r1: row,
+          c1: column,
+          r2: row,
+          c2: column,
+          cursorRow: row,
+          cursorColumn: column,
           clear: 'all'
         });
 
