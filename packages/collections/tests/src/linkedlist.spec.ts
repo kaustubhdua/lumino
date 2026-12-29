@@ -160,6 +160,27 @@ describe('@lumino/collections', () => {
       });
     });
 
+    describe('#assign()', () => {
+      it('should read values from an iterator over the current list', () => {
+        const list = LinkedList.from([1, 2, 3]);
+        list.assign(list.retro());
+        expect(Array.from(list)).to.deep.equal([3, 2, 1]);
+        expect(list.length).to.equal(3);
+      });
+
+      it('should preserve the original list if reading the values throws', () => {
+        const list = LinkedList.from([1, 2, 3]);
+        const firstNode = list.firstNode;
+        function* values(): IterableIterator<number> {
+          yield 4;
+          throw new Error('reading failed');
+        }
+        expect(() => list.assign(values())).to.throw('reading failed');
+        expect(Array.from(list)).to.deep.equal([1, 2, 3]);
+        expect(list.firstNode).to.equal(firstNode);
+      });
+    });
+
     describe('#addFirst()', () => {
       it('should add a value to the beginning of the list', () => {
         let list = new LinkedList<number>();

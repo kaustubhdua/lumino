@@ -172,8 +172,10 @@ export class LinkedList<T> implements Iterable<T>, IRetroable<T> {
    * Linear.
    */
   assign(values: Iterable<T>): void {
+    // Read the values before clearing because the iterable may use this list.
+    const replacement = Array.from(values);
     this.clear();
-    for (const value of values) {
+    for (const value of replacement) {
       this.addLast(value);
     }
   }
