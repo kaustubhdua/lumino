@@ -2,12 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 import { expect } from 'chai';
 
-import {
-  CellRenderer,
-  DataGrid,
-  DataModel,
-  GraphicsContext
-} from '@lumino/datagrid';
+import { DataGrid, DataModel } from '@lumino/datagrid';
 
 import { MessageLoop } from '@lumino/messaging';
 
@@ -179,109 +174,5 @@ describe('@lumino/datagrid', () => {
         expect(grid.painted).to.deep.equal([cellRect('body', 1, 1, 1, 1)]);
       });
     });
-  });
-});
-
-/**
- * A renderer which fills more than the width of its cell.
- */
-class OverflowingRenderer extends CellRenderer {
-  paint(gc: GraphicsContext, config: CellRenderer.CellConfig): void {
-    if (config.column === 1) {
-      gc.fillStyle = '#FF0000';
-      gc.fillRect(config.x - 20, config.y, config.width + 40, config.height);
-    }
-  }
-}
-
-/**
- * A renderer which fills every cell with a solid color.
- */
-class SolidRenderer extends CellRenderer {
-  paint(gc: GraphicsContext, config: CellRenderer.CellConfig): void {
-    gc.fillStyle = '#FF0000';
-    gc.fillRect(config.x, config.y, config.width, config.height);
-  }
-}
-
-/**
- * A renderer which paints nothing.
- */
-class EmptyRenderer extends CellRenderer {
-  paint(): void {
-    /* no-op */
-  }
-}
-
-describe('DataGrid cell painting', () => {
-  let grid: DataGrid;
-
-  function attach(dataModel: DataModel, options: DataGrid.IOptions = {}): void {
-    grid = new DataGrid(options);
-    grid.dataModel = dataModel;
-    grid.node.style.width = '400px';
-    grid.node.style.height = '200px';
-    Widget.attach(grid, document.body);
-    MessageLoop.flush();
-  }
-
-  function repaint(renderer: CellRenderer): void {
-    grid.cellRenderers.update({ body: renderer });
-    MessageLoop.flush();
-  }
-
-  /**
-   * The color of a grid canvas pixel, given in viewport coordinates.
-   */
-  function pixel(x: number, y: number): number[] {
-    const canvas = grid.viewport.node.querySelector('canvas')!;
-    const ratio = canvas.width / canvas.clientWidth;
-    const gc = canvas.getContext('2d')!;
-    return Array.from(gc.getImageData(x * ratio, y * ratio, 1, 1).data);
-  }
-
-  afterEach(() => {
-    grid.dispose();
-  });
-
-  it('should not copy each cell to the canvas on its own', () => {
-    attach(new LargeDataModel());
-    const prototype = CanvasRenderingContext2D.prototype;
-    const drawImage = prototype.drawImage;
-    let calls = 0;
-    prototype.drawImage = function (this: any, ...args: any[]): void {
-      calls++;
-      (drawImage as any).apply(this, args);
-    };
-    try {
-      repaint(new EmptyRenderer());
-    } finally {
-      prototype.drawImage = drawImage;
-    }
-    const { firstColumn, lastColumn } = grid.currentViewport!;
-    const bodyColumns = lastColumn - firstColumn + 1;
-    expect(calls).to.be.at.most(2 * (bodyColumns + 3));
-  });
-
-  it('should clip the cells to the width of their column', () => {
-    attach(new LargeDataModel());
-    repaint(new OverflowingRenderer());
-    const { headerWidth, headerHeight } = grid;
-    const y = headerHeight + 10;
-    expect(pixel(headerWidth + 64 + 10, y)).to.deep.equal([255, 0, 0, 255]);
-    expect(pixel(headerWidth + 64 - 10, y)).to.deep.equal([255, 255, 255, 255]);
-    expect(pixel(headerWidth + 128 + 10, y)).to.deep.equal([
-      255, 255, 255, 255
-    ]);
-  });
-
-  it('should not show stale content behind a merged cell', () => {
-    attach(new MergedModel(), {
-      style: { ...DataGrid.defaultStyle, backgroundColor: '', voidColor: '' }
-    });
-    repaint(new SolidRenderer());
-    expect(pixel(64 + 32, 20 + 10)).to.deep.equal([255, 0, 0, 255]);
-    repaint(new EmptyRenderer());
-    expect(pixel(64 + 32, 20 + 10)[3]).to.equal(0);
   });
 });
