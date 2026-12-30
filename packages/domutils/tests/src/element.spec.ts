@@ -115,6 +115,24 @@ describe('@lumino/domutils', () => {
     });
 
     describe('sizeLimits()', () => {
+      it('should preserve zero maximum dimensions', () => {
+        div.style.maxWidth = '0px';
+        div.style.maxHeight = '0px';
+        let limits = ElementExt.sizeLimits(div);
+        expect(limits.maxWidth).to.equal(0);
+        expect(limits.maxHeight).to.equal(0);
+      });
+
+      it('should let minimum dimensions override zero maximum dimensions', () => {
+        div.style.minWidth = '10px';
+        div.style.minHeight = '20px';
+        div.style.maxWidth = '0px';
+        div.style.maxHeight = '0px';
+        let limits = ElementExt.sizeLimits(div);
+        expect(limits.maxWidth).to.equal(10);
+        expect(limits.maxHeight).to.equal(20);
+      });
+
       it('should return a size limits object with correct parameters', () => {
         div.className = 'size-limits';
         let limits = ElementExt.sizeLimits(div);

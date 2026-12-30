@@ -136,10 +136,10 @@ export namespace ElementExt {
     let style = window.getComputedStyle(element);
     let minWidth = parseFloat(style.minWidth!) || 0;
     let minHeight = parseFloat(style.minHeight!) || 0;
-    let maxWidth = parseFloat(style.maxWidth!) || Infinity;
-    let maxHeight = parseFloat(style.maxHeight!) || Infinity;
-    maxWidth = Math.max(minWidth, maxWidth);
-    maxHeight = Math.max(minHeight, maxHeight);
+    let maxWidth = parseFloat(style.maxWidth!);
+    let maxHeight = parseFloat(style.maxHeight!);
+    maxWidth = Math.max(minWidth, isNaN(maxWidth) ? Infinity : maxWidth);
+    maxHeight = Math.max(minHeight, isNaN(maxHeight) ? Infinity : maxHeight);
     return { minWidth, minHeight, maxWidth, maxHeight };
   }
 
