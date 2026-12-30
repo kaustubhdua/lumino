@@ -97,6 +97,35 @@ describe('@lumino/coreutils', () => {
     });
 
     describe('deepCopy()', () => {
+      for (const value of [null, 42, 'text', { nested: [1, 2] }]) {
+        it(`should preserve a __proto__ key with value ${JSON.stringify(
+          value
+        )}`, () => {
+          const input = JSON.parse(JSON.stringify({ ['__proto__']: value }));
+          const copy = JSONExt.deepCopy(input);
+          expect(Object.getPrototypeOf(copy)).to.equal(Object.prototype);
+          expect(Object.keys(copy)).to.deep.equal(['__proto__']);
+          expect(JSON.stringify(copy)).to.equal(JSON.stringify(input));
+          expect(Object.getOwnPropertyDescriptor(copy, '__proto__')).to.include(
+            {
+              writable: true,
+              enumerable: true,
+              configurable: true
+            }
+          );
+        });
+      }
+
+      it('should independently copy nested __proto__ values', () => {
+        const input = JSON.parse('{"items":[{"__proto__":{"nested":[1,2]}}]}');
+        const copy = JSONExt.deepCopy(input);
+        copy.items[0].__proto__.nested.push(3);
+        expect(input.items[0].__proto__.nested).to.deep.equal([1, 2]);
+        expect(JSON.stringify(copy)).to.equal(
+          '{"items":[{"__proto__":{"nested":[1,2,3]}}]}'
+        );
+      });
+
       it('should deep copy an object', () => {
         let v1: JSONPrimitive = null;
         let v2: JSONPrimitive = true;

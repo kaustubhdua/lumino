@@ -342,7 +342,17 @@ export namespace JSONExt {
       if (subvalue === undefined) {
         continue;
       }
-      result[key] = deepCopy(subvalue);
+      if (key === '__proto__') {
+        // Preserve the JSON key without invoking the prototype setter.
+        Object.defineProperty(result, key, {
+          value: deepCopy(subvalue),
+          writable: true,
+          enumerable: true,
+          configurable: true
+        });
+      } else {
+        result[key] = deepCopy(subvalue);
+      }
     }
     return result;
   }
