@@ -190,23 +190,32 @@ export namespace ElementExt {
   ): void {
     let ar = area.getBoundingClientRect();
     let er = element.getBoundingClientRect();
-    if (er.top <= ar.top && er.bottom >= ar.bottom) {
+    // Rectangles use viewport pixels, while scroll offsets use CSS pixels.
+    let offsetHeight = (area as HTMLElement).offsetHeight;
+    let scale = offsetHeight > 0 ? ar.height / offsetHeight : 1;
+    if (scale === 0) {
       return;
     }
-    if (er.top < ar.top && er.height <= ar.height) {
-      area.scrollTop -= ar.top - er.top;
+    let top = ar.top + area.clientTop * scale;
+    let height = area.clientHeight * scale;
+    let bottom = top + height;
+    if (er.top <= top && er.bottom >= bottom) {
       return;
     }
-    if (er.bottom > ar.bottom && er.height >= ar.height) {
-      area.scrollTop -= ar.top - er.top;
+    if (er.top < top && er.height <= height) {
+      area.scrollTop -= (top - er.top) / scale;
       return;
     }
-    if (er.top < ar.top && er.height > ar.height) {
-      area.scrollTop -= ar.bottom - er.bottom;
+    if (er.bottom > bottom && er.height >= height) {
+      area.scrollTop -= (top - er.top) / scale;
       return;
     }
-    if (er.bottom > ar.bottom && er.height < ar.height) {
-      area.scrollTop -= ar.bottom - er.bottom;
+    if (er.top < top && er.height > height) {
+      area.scrollTop -= (bottom - er.bottom) / scale;
+      return;
+    }
+    if (er.bottom > bottom && er.height < height) {
+      area.scrollTop -= (bottom - er.bottom) / scale;
       return;
     }
   }

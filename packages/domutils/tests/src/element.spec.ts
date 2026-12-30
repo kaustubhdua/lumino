@@ -170,6 +170,38 @@ describe('@lumino/domutils', () => {
         div.appendChild(elemB);
       });
 
+      for (const scale of [0.5, 2]) {
+        it(`should reveal an element in a container scaled by ${scale}`, () => {
+          div.style.transform = `scale(${scale})`;
+          div.style.border = '20px solid black';
+          div.scrollTop = 90;
+          ElementExt.scrollIntoViewIfNeeded(div, elemB);
+          expect(div.scrollTop).to.equal(70);
+        });
+
+        it(`should not scroll a covering element at scale ${scale}`, () => {
+          div.style.transform = `scale(${scale})`;
+          elemB.style.top = '1000px';
+          div.scrollTop = 75;
+          ElementExt.scrollIntoViewIfNeeded(div, elemA);
+          expect(div.scrollTop).to.equal(75);
+        });
+      }
+
+      it('should reveal an element behind the top border', () => {
+        div.style.border = '20px solid black';
+        div.scrollTop = 80;
+        ElementExt.scrollIntoViewIfNeeded(div, elemB);
+        expect(div.scrollTop).to.equal(70);
+      });
+
+      it('should reveal an element behind the bottom border', () => {
+        div.style.border = '20px solid black';
+        elemB.style.top = '510px';
+        ElementExt.scrollIntoViewIfNeeded(div, elemB);
+        expect(div.scrollTop).to.equal(10);
+      });
+
       it('should do nothing if the element covers the viewport', () => {
         elemB.style.top = '1000px';
         div.scrollTop = 75;
