@@ -282,14 +282,20 @@ export namespace JSONExt {
 
     // Check for the first object's keys in the second object.
     for (let key in first) {
-      if (first[key] !== undefined && !(key in second)) {
+      if (
+        first[key] !== undefined &&
+        !Object.prototype.hasOwnProperty.call(second, key)
+      ) {
         return false;
       }
     }
 
     // Check for the second object's keys in the first object.
     for (let key in second) {
-      if (second[key] !== undefined && !(key in first)) {
+      if (
+        second[key] !== undefined &&
+        !Object.prototype.hasOwnProperty.call(first, key)
+      ) {
         return false;
       }
     }
@@ -298,7 +304,9 @@ export namespace JSONExt {
     for (let key in first) {
       // Get the values.
       let firstValue = first[key];
-      let secondValue = second[key];
+      let secondValue = Object.prototype.hasOwnProperty.call(second, key)
+        ? second[key]
+        : undefined;
 
       // If both are undefined, ignore the key.
       if (firstValue === undefined && secondValue === undefined) {

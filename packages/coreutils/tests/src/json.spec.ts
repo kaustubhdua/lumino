@@ -56,6 +56,22 @@ describe('@lumino/coreutils', () => {
     });
 
     describe('deepEqual()', () => {
+      for (const key of ['constructor', 'toString', '__proto__']) {
+        it(`should distinguish an own ${key} key from an inherited key`, () => {
+          const value = JSON.parse(JSON.stringify({ [key]: {} }));
+          expect(JSONExt.deepEqual(value, {})).to.equal(false);
+          expect(JSONExt.deepEqual({}, value)).to.equal(false);
+          expect(
+            JSONExt.deepEqual(value, JSON.parse(JSON.stringify(value)))
+          ).to.equal(true);
+        });
+        it(`should ignore an undefined own ${key} key`, () => {
+          const value = { [key]: undefined };
+          expect(JSONExt.deepEqual(value, {})).to.equal(true);
+          expect(JSONExt.deepEqual({}, value)).to.equal(true);
+        });
+      }
+
       it('should compare two JSON values for deep equality', () => {
         expect(JSONExt.deepEqual([], [])).to.equal(true);
         expect(JSONExt.deepEqual([1], [1])).to.equal(true);
