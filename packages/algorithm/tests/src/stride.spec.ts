@@ -12,6 +12,15 @@ import { stride } from '@lumino/algorithm';
 import { testIterator } from './iter.spec';
 
 describe('@lumino/algorithm', () => {
+  for (const step of [-Infinity, -2, -0.5, 0, 0.3, 0.75]) {
+    describe(`stride() with step=${step}`, () => {
+      testIterator(() => {
+        const values = [0, 1, 2, 3, 4, 5];
+        return [stride(values, step), values];
+      });
+    });
+  }
+
   describe('stride() with an array', () => {
     testIterator(() => {
       return [stride([0, 1, 2, 3, 4, 5], 2), [0, 2, 4]];

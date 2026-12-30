@@ -33,6 +33,9 @@ export function* stride<T>(
   object: Iterable<T>,
   step: number
 ): IterableIterator<T> {
+  if (step < 1) {
+    step = 1;
+  }
   let count = 0;
   for (const value of object) {
     if (0 === count++ % step) {
