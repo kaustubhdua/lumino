@@ -192,12 +192,29 @@ export namespace ElementExt {
     let er = element.getBoundingClientRect();
     // Rectangles use viewport pixels, while scroll offsets use CSS pixels.
     let offsetHeight = (area as HTMLElement).offsetHeight;
-    let scale = offsetHeight > 0 ? ar.height / offsetHeight : 1;
+    let borderHeight = offsetHeight;
+    if (offsetHeight > 0) {
+      let style = window.getComputedStyle(area);
+      let cssHeight = parseFloat(style.height);
+      if (!isNaN(cssHeight)) {
+        borderHeight = cssHeight;
+        if (style.boxSizing !== 'border-box') {
+          borderHeight +=
+            (parseFloat(style.borderTopWidth) || 0) +
+            (parseFloat(style.borderBottomWidth) || 0) +
+            (parseFloat(style.paddingTop) || 0) +
+            (parseFloat(style.paddingBottom) || 0);
+        }
+      }
+    }
+    let scale = borderHeight > 0 ? ar.height / borderHeight : 1;
     if (scale === 0) {
       return;
     }
     let top = ar.top + area.clientTop * scale;
-    let height = area.clientHeight * scale;
+    // offsetHeight and clientHeight are rounded, unlike the CSS box height.
+    let rounding = offsetHeight > 0 ? borderHeight - offsetHeight : 0;
+    let height = (area.clientHeight + rounding) * scale;
     let bottom = top + height;
     if (er.top <= top && er.bottom >= bottom) {
       return;

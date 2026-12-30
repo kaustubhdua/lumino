@@ -170,6 +170,18 @@ describe('@lumino/domutils', () => {
         div.appendChild(elemB);
       });
 
+      for (const scale of [0.5, 1, 2]) {
+        it(`should preserve fractional viewport heights at scale ${scale}`, () => {
+          div.style.height = '100.5px';
+          elemB.style.top = '20px';
+          elemB.style.height = '10px';
+          div.style.transform = `scale(${scale})`;
+          div.scrollTop = 300;
+          ElementExt.scrollIntoViewIfNeeded(div, elemB);
+          expect(div.scrollTop).to.equal(20);
+        });
+      }
+
       for (const scale of [0.5, 2]) {
         it(`should reveal an element in a container scaled by ${scale}`, () => {
           div.style.transform = `scale(${scale})`;
