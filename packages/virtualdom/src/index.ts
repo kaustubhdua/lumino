@@ -1617,8 +1617,12 @@ namespace Private {
     oldDataset: ElementDataset,
     newDataset: ElementDataset
   ): void {
+    const newNames = new Set<string>();
+    for (let name in newDataset) {
+      newNames.add(name);
+    }
     for (let name in oldDataset) {
-      if (!(name in newDataset)) {
+      if (!newNames.has(name)) {
         element.removeAttribute(`data-${name}`);
       }
     }

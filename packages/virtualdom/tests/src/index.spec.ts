@@ -410,6 +410,50 @@ describe('@lumino/virtualdom', () => {
         expect((host.children[1] as HTMLImageElement).alt).to.equal('bar');
       });
 
+      it('should preserve enumerable inherited dataset values', () => {
+        const host = document.createElement('div');
+        VirtualDOM.render(
+          h.div({ dataset: { constructor: 'retained' } }),
+          host
+        );
+        const element = host.firstElementChild!;
+        const dataset = Object.create({ constructor: 'retained' });
+        VirtualDOM.render(h.div({ dataset }), host);
+        expect(element.getAttribute('data-constructor')).to.equal('retained');
+        VirtualDOM.render(h.div({ dataset: Object.create(null) }), host);
+        expect(element.hasAttribute('data-constructor')).to.equal(false);
+      });
+
+      for (const name of ['constructor', 'toString', '__proto__']) {
+        it(`should remove data-${name} when the dataset is cleared`, () => {
+          const host = document.createElement('div');
+          VirtualDOM.render(h.div({ dataset: { [name]: 'old' } }), host);
+          const element = host.firstElementChild!;
+          expect(element.getAttribute(`data-${name}`)).to.equal('old');
+          VirtualDOM.render(h.div({ dataset: {} }), host);
+          expect(host.firstElementChild).to.equal(element);
+          expect(element.hasAttribute(`data-${name}`)).to.equal(false);
+        });
+
+        it(`should update data-${name} when the dataset still contains it`, () => {
+          const host = document.createElement('div');
+          VirtualDOM.render(h.div({ dataset: { [name]: 'old' } }), host);
+          const element = host.firstElementChild!;
+          VirtualDOM.render(h.div({ dataset: { [name]: 'new' } }), host);
+          expect(host.firstElementChild).to.equal(element);
+          expect(element.getAttribute(`data-${name}`)).to.equal('new');
+        });
+
+        it(`should remove data-${name} when the dataset is omitted`, () => {
+          const host = document.createElement('div');
+          VirtualDOM.render(h.div({ dataset: { [name]: 'old' } }), host);
+          const element = host.firstElementChild!;
+          VirtualDOM.render(h.div(), host);
+          expect(host.firstElementChild).to.equal(element);
+          expect(element.hasAttribute(`data-${name}`)).to.equal(false);
+        });
+      }
+
       it('should not recreate a DOM node that moves if it has a key id', () => {
         let host = document.createElement('div');
         let children1 = [
