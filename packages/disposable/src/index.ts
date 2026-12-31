@@ -105,9 +105,12 @@ export class ObservableDisposableDelegate
     if (this.isDisposed) {
       return;
     }
-    super.dispose();
-    this._disposed.emit(undefined);
-    Signal.clearData(this);
+    try {
+      super.dispose();
+    } finally {
+      this._disposed.emit(undefined);
+      Signal.clearData(this);
+    }
   }
 
   private _disposed = new Signal<this, void>(this);

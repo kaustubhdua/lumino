@@ -10,6 +10,8 @@
 |----------------------------------------------------------------------------*/
 import { expect } from 'chai';
 
+import { Signal } from '@lumino/signaling';
+
 import {
   DisposableDelegate,
   DisposableSet,
@@ -74,6 +76,42 @@ describe('@lumino/disposable', () => {
   });
 
   describe('ObservableDisposableDelegate', () => {
+    describe('#dispose()', () => {
+      it('should emit disposed once when the callback throws', () => {
+        const error = new Error('callback failed');
+        let calls = 0;
+        let emissions = 0;
+        const delegate = new ObservableDisposableDelegate(() => {
+          calls++;
+          throw error;
+        });
+        delegate.disposed.connect(() => {
+          emissions++;
+        });
+        expect(() => delegate.dispose()).to.throw(error);
+        expect(delegate.isDisposed).to.equal(true);
+        expect(emissions).to.equal(1);
+        delegate.dispose();
+        expect(calls).to.equal(1);
+        expect(emissions).to.equal(1);
+      });
+
+      it('should disconnect received signals when the callback throws', () => {
+        const error = new Error('callback failed');
+        const delegate = new ObservableDisposableDelegate(() => {
+          throw error;
+        });
+        const signal = new Signal<object, void>({});
+        let calls = 0;
+        signal.connect(() => calls++, delegate);
+        signal.emit(undefined);
+        expect(calls).to.equal(1);
+        expect(() => delegate.dispose()).to.throw(error);
+        signal.emit(undefined);
+        expect(calls).to.equal(1);
+      });
+    });
+
     describe('#disposed', () => {
       it('should be emitted when the delegate is disposed', () => {
         let called = false;
