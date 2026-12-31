@@ -195,14 +195,14 @@ namespace Private {
         continue;
       }
 
-      // Match a plain type selector.
-      if (match(TYPE_RE)) {
-        c++;
+      // Ignore universal selectors and combinators before matching a type.
+      if (match(IGNORE_RE)) {
         continue;
       }
 
-      // Finally, match any ignored characters.
-      if (match(IGNORE_RE)) {
+      // Match a plain type selector.
+      if (match(TYPE_RE)) {
+        c++;
         continue;
       }
 

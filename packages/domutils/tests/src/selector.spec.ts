@@ -14,6 +14,31 @@ import { Selector } from '@lumino/domutils';
 describe('@lumino/domutils', () => {
   describe('Selector', () => {
     describe('calculateSpecificity()', () => {
+      it('should preserve literal asterisks inside selector tokens', () => {
+        expect(
+          Selector.calculateSpecificity(String.raw`custom\*element`)
+        ).to.equal(1);
+        expect(
+          Selector.calculateSpecificity(String.raw`.class\*name`)
+        ).to.equal(0x000100);
+        expect(Selector.calculateSpecificity('[data-value="*"]')).to.equal(
+          0x000100
+        );
+      });
+
+      for (const [selector, expected] of [
+        ['*', 0],
+        ['* *', 0],
+        ['*.active', 0x000100],
+        ['*#target', 0x010000],
+        ['*:not(.active)', 0x000100],
+        ['* > div', 0x000001]
+      ] as const) {
+        it(`should ignore the universal selector in ${selector}`, () => {
+          expect(Selector.calculateSpecificity(selector)).to.equal(expected);
+        });
+      }
+
       it('should compute the specificity of a selector', () => {
         expect(Selector.calculateSpecificity('body')).to.equal(0x000001);
         expect(Selector.calculateSpecificity('.a-class')).to.equal(0x000100);
