@@ -246,6 +246,38 @@ describe('@lumino/coreutils', () => {
         }).to.throw();
       });
 
+      it('should visit shared dependencies only once per registration', () => {
+        for (const kind of ['requires', 'optional'] as const) {
+          const registry = new PluginRegistry();
+          const tokens = Array.from(
+            { length: 16 },
+            (_, i) => new Token('t' + i)
+          );
+          for (let i = 0; i < tokens.length - 1; i++) {
+            registry.registerPlugin({
+              id: 'p' + i,
+              provides: tokens[i],
+              [kind]: i < 2 ? [] : [tokens[i - 1], tokens[i - 2]],
+              activate: () => ({})
+            });
+          }
+          const services = registry['_services'];
+          const get = services.get.bind(services);
+          let lookups = 0;
+          services.get = (token: Token<unknown>) => {
+            lookups++;
+            return get(token);
+          };
+          registry.registerPlugin({
+            id: 'last',
+            provides: tokens[15],
+            [kind]: [tokens[14], tokens[13]],
+            activate: () => ({})
+          });
+          expect(lookups).to.be.at.most(2 * tokens.length);
+        }
+      });
+
       it('should not register a plugin introducing a cycle', () => {
         const plugins = new PluginRegistry();
         const id1 = 'plugin1';

@@ -723,10 +723,16 @@ namespace Private {
     services: Map<Token<any>, string>
   ): void {
     const dependencies = [...plugin.requires, ...plugin.optional];
+    const checked = new Set<Token<any>>();
     const visit = (token: Token<any>): boolean => {
       if (token === plugin.provides) {
         return true;
       }
+      // Shared dependencies only need to be explored once per registration.
+      if (checked.has(token)) {
+        return false;
+      }
+      checked.add(token);
       const id = services.get(token);
       if (!id) {
         return false;
