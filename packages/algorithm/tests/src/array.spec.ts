@@ -313,6 +313,36 @@ describe('@lumino/algorithm', () => {
       });
     });
 
+    describe('binary search on large array-like objects', () => {
+      // Generate sorted values on demand without allocating a large array.
+      const data: ArrayLike<number> = new Proxy(
+        { length: 2 ** 31 },
+        {
+          get(target, key) {
+            if (key === 'length') {
+              return target.length;
+            }
+            const index = Number(key);
+            if (index < 0 || index >= target.length) {
+              throw new RangeError(`Invalid index ${index}`);
+            }
+            return index;
+          }
+        }
+      );
+      const cmp = (a: number, b: number) => a - b;
+
+      it('should find the lower bound near the end', () => {
+        const last = data.length - 1;
+        expect(ArrayExt.lowerBound(data, last, cmp)).to.equal(last);
+      });
+
+      it('should return the length for the upper bound of the last item', () => {
+        const last = data.length - 1;
+        expect(ArrayExt.upperBound(data, last, cmp)).to.equal(data.length);
+      });
+    });
+
     describe('lowerBound()', () => {
       it('should return the index of the first element `>=` a value', () => {
         let data = [1, 2, 2, 3, 3, 4, 5, 5];

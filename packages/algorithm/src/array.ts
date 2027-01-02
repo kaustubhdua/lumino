@@ -507,7 +507,7 @@ export namespace ArrayExt {
     let begin = start;
     let span = stop - start + 1;
     while (span > 0) {
-      let half = span >> 1;
+      let half = Math.floor(span / 2);
       let middle = begin + half;
       if (fn(array[middle], value) < 0) {
         begin = middle + 1;
@@ -598,7 +598,7 @@ export namespace ArrayExt {
     let begin = start;
     let span = stop - start + 1;
     while (span > 0) {
-      let half = span >> 1;
+      let half = Math.floor(span / 2);
       let middle = begin + half;
       if (fn(array[middle], value) > 0) {
         span = half;
