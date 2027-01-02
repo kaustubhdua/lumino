@@ -414,7 +414,7 @@ export namespace MessageLoop {
    */
   export function flush(): void {
     // Bail if recursion is detected or if there is no pending task.
-    if (flushGuard || pending === null) {
+    if (isRunning || pending === null) {
       return;
     }
 
@@ -422,10 +422,7 @@ export namespace MessageLoop {
     pending();
     pending = null;
 
-    // Run the message loop within the recursion guard.
-    flushGuard = true;
     runMessageLoop();
-    flushGuard = false;
   }
 
   /**
@@ -495,9 +492,9 @@ export namespace MessageLoop {
   };
 
   /**
-   * A guard flag to prevent flush recursion.
+   * Whether the message loop is processing a queue cycle.
    */
-  let flushGuard = false;
+  let isRunning = false;
 
   /**
    * Invoke a message hook with the specified handler and message.
@@ -571,27 +568,32 @@ export namespace MessageLoop {
       return;
     }
 
-    // Add a sentinel value to the end of the queue. The queue will
-    // only be processed up to the sentinel. Messages posted during
-    // this cycle will execute on the next cycle.
-    let sentinel: PostedMessage = { handler: null, msg: null };
-    messageQueue.addLast(sentinel);
+    isRunning = true;
+    try {
+      // Add a sentinel value to the end of the queue. The queue will
+      // only be processed up to the sentinel. Messages posted during
+      // this cycle will execute on the next cycle.
+      let sentinel: PostedMessage = { handler: null, msg: null };
+      messageQueue.addLast(sentinel);
 
-    // Enter the message loop.
-    // eslint-disable-next-line no-constant-condition
-    while (true) {
-      // Remove the first posted message in the queue.
-      let posted = messageQueue.removeFirst()!;
+      // Enter the message loop.
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        // Remove the first posted message in the queue.
+        let posted = messageQueue.removeFirst()!;
 
-      // If the value is the sentinel, exit the loop.
-      if (posted === sentinel) {
-        return;
+        // If the value is the sentinel, exit the loop.
+        if (posted === sentinel) {
+          return;
+        }
+
+        // Dispatch the message if it has not been cleared.
+        if (posted.handler && posted.msg) {
+          sendMessage(posted.handler, posted.msg);
+        }
       }
-
-      // Dispatch the message if it has not been cleared.
-      if (posted.handler && posted.msg) {
-        sendMessage(posted.handler, posted.msg);
-      }
+    } finally {
+      isRunning = false;
     }
   }
 

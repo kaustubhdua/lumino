@@ -498,6 +498,26 @@ describe('@lumino/messaging', () => {
         expect(h2.messages).to.deep.equal(expected);
       });
 
+      it('should defer recursive flush calls during scheduled delivery', async () => {
+        const seen: string[] = [];
+        const handler: IMessageHandler = {
+          processMessage(msg) {
+            seen.push(msg.type);
+            if (msg.type === 'first') {
+              MessageLoop.postMessage(handler, new Message('second'));
+              MessageLoop.flush();
+              seen.push('after flush');
+            }
+          }
+        };
+        MessageLoop.postMessage(handler, new Message('first'));
+
+        await Promise.resolve();
+        expect(seen).to.deep.equal(['first', 'after flush']);
+        await Promise.resolve();
+        expect(seen).to.deep.equal(['first', 'after flush', 'second']);
+      });
+
       it('should ignore recursive calls', () => {
         let h1 = new Handler();
         let h2 = new Handler();
