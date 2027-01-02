@@ -37,6 +37,24 @@ describe('@lumino/algorithm', () => {
       });
     });
 
+    describe('exclusive stop with fractional steps', () => {
+      testIterator(() => {
+        return [range(0.1, 0.4, 0.1), [0.1, 0.2, 0.1 + 2 * 0.1]];
+      }, 'values below the stop');
+
+      testIterator(() => {
+        return [range(-0.1, -0.4, -0.1), [-0.1, -0.2, -0.1 - 2 * 0.1]];
+      }, 'values above a descending stop');
+
+      testIterator(() => {
+        return [range(0.03, 0.3, 0.09), [0.03, 0.12, 0.21]];
+      }, 'no overshoot');
+
+      testIterator(() => {
+        return [range(0, 0.3000000000000001, 0.1), [0, 0.1, 0.2, 3 * 0.1]];
+      }, 'a final value just inside the stop');
+    });
+
     describe('zero effective length', () => {
       testIterator(() => {
         return [range(0, 10, -1), []];

@@ -48,7 +48,12 @@ export function* range(
   }
   const length = Private.rangeLength(start, stop, step);
   for (let index = 0; index < length; index++) {
-    yield start + step * index;
+    const value = start + step * index;
+    // Rounding can make the computed length one step too long.
+    if ((step > 0 && value >= stop) || (step < 0 && value <= stop)) {
+      return;
+    }
+    yield value;
   }
 }
 
