@@ -18,7 +18,7 @@ describe('@lumino/algorithm', () => {
       expect(sum).to.equal(15);
     });
 
-    it('should throw if iterable is empty and initial value is undefined', () => {
+    it('should throw if iterable is empty and no initial value is supplied', () => {
       let data: Array<number> = [];
       let reduced = () => reduce(data, (a, x) => a + x);
       expect(reduced).to.throw(TypeError);
@@ -28,6 +28,26 @@ describe('@lumino/algorithm', () => {
       let data: Array<number> = [];
       let result = reduce(data, (a, x) => a + x, 0);
       expect(result).to.equal(0);
+    });
+
+    it('should return an explicit undefined initial value for an empty iterable', () => {
+      expect(reduce([], () => undefined, undefined)).to.be.undefined;
+    });
+
+    it('should reduce every item with an explicit undefined initial value', () => {
+      for (const values of [[3], [3, 5]]) {
+        const seen: number[] = [];
+        const result = reduce<number, number | undefined>(
+          values,
+          (acc, value, index) => {
+            seen.push(index);
+            return (acc ?? 10) + value;
+          },
+          undefined
+        );
+        expect(result).to.equal(10 + (values.length === 1 ? 3 : 8));
+        expect(seen).to.deep.equal(values.length === 1 ? [0] : [0, 1]);
+      }
     });
 
     it('should return the first item if the iterable has just one item with no initial value', () => {

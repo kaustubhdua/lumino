@@ -59,13 +59,15 @@ export function reduce<T>(
   fn: (accumulator: any, value: T, index: number) => any,
   initial?: unknown
 ): any {
+  const hasInitial = arguments.length >= 3;
+
   // Setup the iterator and fetch the first value.
   const it = object[Symbol.iterator]();
   let index = 0;
   let first = it.next();
 
   // An empty iterator and no initial value is an error.
-  if (first.done && initial === undefined) {
+  if (first.done && !hasInitial) {
     throw new TypeError('Reduce of empty iterable with no initial value.');
   }
 
@@ -77,7 +79,7 @@ export function reduce<T>(
   // If the iterator has a single item and no initial value, the
   // reducer is not invoked and the first item is the return value.
   let second = it.next();
-  if (second.done && initial === undefined) {
+  if (second.done && !hasInitial) {
     return first.value;
   }
 
@@ -89,7 +91,7 @@ export function reduce<T>(
 
   // Setup the initial accumlated value.
   let accumulator: any;
-  if (initial === undefined) {
+  if (!hasInitial) {
     accumulator = fn(first.value, second.value, index++);
   } else {
     accumulator = fn(fn(initial, first.value, index++), second.value, index++);
